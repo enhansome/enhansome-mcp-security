@@ -15,47 +15,50 @@ Everything you need to know about Model Context Protocol (MCP) security.
   * 📺 [Videos](#-videos)
   * 📕 [Articles, X threads and Blog Posts](#-articles-x-threads-and-blog-posts)
   * 🧑‍🚀 [Tools and code](#-tools-and-code)
+    * [Scanners & auditing](#scanners--auditing)
+    * [Gateways & proxies](#gateways--proxies)
+    * [Runtime protection & audit](#runtime-protection--audit)
+    * [Testing & vulnerable labs](#testing--vulnerable-labs)
   * 💾 [MCP Security Servers](#-mcp-security-servers)
   * 💻 [Other Useful Resources](#-other-useful-resources)
 
 ## 📔 Security Considerations
 
-Official Security Considerations from the [Official MCP Specification Rev: 2025-03-26](https://modelcontextprotocol.io/specification/2025-03-26/server/tools)
+A short summary of the [official MCP specification](https://modelcontextprotocol.io/specification/2026-07-28), revision **2026-07-28**. The specification is the source of truth.
 
-> \[!NOTE]
-> 15.04.2025: The current MCP [auth specification](https://modelcontextprotocol.io/specification/2025-03-26/basic/authorization) is in progress of being replaced by a more [robust specification](https://github.com/modelcontextprotocol/specification/pull/284) ⭐ 9,793 | 🐛 99 | 🌐 TypeScript | 📅 2026-11-29. Please join the conversation if you have concerns around the current auth specification.
+> \[!WARNING]
+> Tools represent arbitrary code execution. Tool descriptions and annotations are untrusted unless they come from a trusted server, and a human **SHOULD** always be able to deny a tool call.
 
-* Servers **MUST**:
-  * Validate all tool inputs
-  * Implement proper access controls
-  * Rate limit tool invocations
-  * Sanitize tool outputs
+#### Key principles ([spec](https://modelcontextprotocol.io/specification/2026-07-28#security-and-trust-%26-safety))
 
-* Clients **SHOULD**:
-  * Prompt for user confirmation on sensitive operations
-  * Show tool inputs to the user before calling the server, to avoid malicious or accidental data exfiltration
-  * Validate tool results before passing to LLM
-  * Implement timeouts for tool calls
-  * Log tool usage for audit purposes
+* **User consent and control** - users explicitly consent to data access and actions, and keep control over what is shared
+* **Data privacy** - hosts get consent before exposing user data to servers and don't send it elsewhere without consent
+* **Tool safety** - hosts get consent before invoking any tool, and users should understand what each tool does
 
-> \[!WARNING]\
-> For trust & safety and security, clients **MUST** consider tool annotations to be untrusted unless they come from trusted servers.
+#### Attacks covered by the official [Security Best Practices](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices)
 
-> \[!WARNING]\
-> For trust & safety and security, there **SHOULD** always be a human in the loop\* with the ability to deny tool invocations.
->
-> Applications **SHOULD**:
->
-> * Provide UI that makes clear which tools are being exposed to the AI model.
-> * Insert clear visual indicators when tools are invoked.
-> * Present confirmation prompts to the user for operations, to ensure a human is in the loop.
+| Attack                                                                                                                                            | In short                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [Confused deputy](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices#confused-deputy-problem)                 | MCP proxy servers to third-party APIs let malicious clients skip user consent              |
+| [Token passthrough](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices#token-passthrough)                     | a server accepts and forwards tokens that were not issued to it                            |
+| [SSRF](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices#server-side-request-forgery-ssrf)                   | a malicious server makes the client request internal addresses or cloud metadata           |
+| [State handle hijacking](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices#state-handle-hijacking)           | guessed or leaked state handles (cart ID, workflow ID) passed as tool arguments            |
+| [Local MCP server compromise](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices#local-mcp-server-compromise) | local servers run with direct access to the user's system                                  |
+| [OAuth URL validation](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices#oauth-authorization-url-validation) | malicious authorization URLs lead to XSS or RCE in the client                              |
+| [Mix-up attacks](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices#mix-up-attacks)                           | a malicious authorization server tricks the client into sending it codes meant for another |
+| [Scope minimization](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices#scope-minimization)                   | overly broad scopes increase the damage of a leaked token                                  |
 
-> \[!NOTE]\
-> \*Human-in-the-Loop (HITL) means that user help monitor and guide automated tasks, like deciding whether to accept tool requests in Cursor.
+See also: [Tools: Security Considerations](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#security-considerations) (server MUSTs and client SHOULDs) and [Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization).
 
 ## 📃 Papers
 
+* (2026-11) [Per-Attack Blocking Hides Catalog Vulnerability: A Weakest-Link Analysis of Tool Manifests by Karthik Karunanithi](https://arxiv.org/abs/2611.31338)
+* (2026-05) [A First Measurement Study on Authentication Security in Real-World Remote MCP Servers by Huijun Zhou, Xiaohan Zhang, Haozhe Zhang, Haoyang Zhang, Mi Zhang, Min Yang](https://arxiv.org/abs/2605.22333)
+* (2026-05) [Can Model Internals Detect MCP Tool Poisoning That Text Analysis Cannot? by Wan Sheng Leung](https://doi.org/10.5281/zenodo.19990741)
+* (2025-12) [Systematization of Knowledge: Security and Safety in the Model Context Protocol Ecosystem](https://arxiv.org/abs/2512.08290)
+* (2025-10) [A First Look at the Security Issues in the Model Context Protocol Ecosystem (DSN 2026) by Xiaofan Li, Xing Gao](https://arxiv.org/abs/2510.16558)
 * (2025-08) [Systematic Analysis of MCP Security](https://arxiv.org/pdf/2508.12538)
+* (2025-06) [Model Context Protocol (MCP) at First Glance: Studying the Security and Maintainability of MCP Servers](https://arxiv.org/abs/2506.13538)
 * (2025-05) [Beyond the Protocol: Unveiling Attack Vectors in the Model Context Protocol Ecosystem](https://arxiv.org/abs/2506.02040)
 * (2025-05) [Enterprise-Grade Security for the Model Context Protocol (MCP): Frameworks and Mitigation Strategies](https://arxiv.org/pdf/2504.08623)
 * (2025-04) [Simplified and Secure MCP Gateways for Enterprise AI Integration by Ivo Brett](https://arxiv.org/abs/2504.19997)
@@ -66,41 +69,66 @@ Official Security Considerations from the [Official MCP Specification Rev: 2025-
 ## 📺 Videos
 
 * (13.06.2025) [MCP Auth: The Future of AI Agent Security - by Arcade.dev](https://youtu.be/zj29lslZxFg?si=j1YYkhycoQcE_rJ0)
+* (02.06.2025) [Agentic Access: OAuth Isn't Enough | Zero Trust for AI Agents w/ Nick Taylor (Pomerium + MCP)](https://www.youtube.com/watch?v=KY1kCZkqUh0)
 * (17.05.2025) [A2A - MCP SECURITY Threats: Protect your AI Agents by Discover AI](https://www.youtube.com/watch?v=h_6unQxHyb4)
 * (06.05.2025) [Making MCP Production Ready – Building MCP for Enterprise - by Arcade.dev](https://youtu.be/f1sLBGWnByc?si=wwa7Qm_vDM7VyElr)
 * (11.04.2025) [This MCP Server Trick Can Steal Your API Keys by Prompt Engineering](https://www.youtube.com/watch?v=86e49wcXst4)
 * (09.04.2025) [MCP Servers are Security Nightmares... by Better Stack](https://www.youtube.com/watch?v=CRKYNyMc4PM)
 * (03.04.2025) [MCP Security: Vetting Servers to Mitigate Tool Poisoning Attacks by JeredBlue](https://www.youtube.com/watch?v=LYUDUOevtqk)
 * (03.04.2025) [Model Context Protocol (MCP) Security Concerns by Cory Wolff](https://www.youtube.com/watch?v=3DEqIquWCQ4)
-* (02.06.2025) [Agentic Access: OAuth Isn't Enough | Zero Trust for AI Agents w/ Nick Taylor (Pomerium + MCP)](https://www.youtube.com/watch?v=KY1kCZkqUh0)
 
 ## 📕 Articles, X threads and Blog Posts
 
-* (07.04.2025) [(RFC) Update the Authorization specification for MCP servers #284 by localden](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/284) ⭐ 9,793 | 🐛 99 | 🌐 TypeScript | 📅 2026-11-29
+### 2026
+
+* (24.10.2026) [More than one public MCP server in four can do something nobody can undo: a scan of 800 registry servers by Rinsoft](https://github.com/RinwallDev/rinwall/blob/master/research/2026-10-public-mcp-scan.md) ⭐ 0 | 🐛 0 | 🌐 Go | 📅 2026-10-26
+* (23.11.2026) [MCP server read-only modes, tested: what got through on fifty-three servers by VariantGate](https://variantgate.com/articles/mcp-server-read-only-modes)
+* (23.11.2026) [State of MCP security: what we saw grading 69,322 servers by Amir Nardimon](https://dev.to/anardimontlv/state-of-mcp-security-what-we-saw-grading-69322-servers-52hd)
+* (06.11.2026) [NetSuite SuiteAgents and MCP: audit what your AI can write before it posts by Agents Finance](https://agentsfinance.io/entries/guide-netsuite-suiteagents-mcp-write-tools-brennan-2026/) - Classifies the 25 NetSuite MCP Standard Tools by read, attach, write and execute risk for finance teams, with a step-by-step audit before a live connector and a Python policy checker tested on fixtures
+* (05.11.2026) [MCP Explained: Break it - interactive walkthrough of MCP attacks (tool poisoning, rug pulls, tool shadowing, token passthrough, prompt injection, elicitation phishing), each played message by message, with and without a gateway by Runlayer](https://mcp-explained.com/#poisoning)
+* (10.10.2026) [Listing Swap: 1,075 MCP servers now point somewhere new under the same name by Redthread](https://redthreadsec.com/blog/mcp-listing-swap)
+* (06.10.2026) [Fix MCP OAuth 401 and 403 Errors by Praesidia Team](https://praesidia.ai/blog/mcp-oauth-troubleshooting-401-403)
+* (19.09.2026) [State of MCP server security, September 2026 by mcp.market](https://mcp.market/research/state-of-mcp-security-september-2026)
+* (15.09.2026) [How to find every MCP server on your developer laptops by Brian McManus](https://www.alyria.ai/blog/how-to-find-mcp-servers-on-developer-laptops)
+* (13.09.2026) [SSRF to live cloud-credential theft in an MCP fetch server, start to finish by Dishant Desle](https://desledishant10.github.io/mcp-witness/docs/ssrf-mcp-server-fetch)
+* (13.09.2026) [DNS rebinding across HTTP-transport MCP servers by Dishant Desle](https://desledishant10.github.io/mcp-witness/docs/dns-rebinding-http-mcp-servers)
+* (28.08.2026) [We Probed Every Remote Server in the Official MCP Registry. Here's What 140,284 Tool Descriptions Actually Say by Fetchgate](https://fetchgate.dev/blog/mcp-registry-audit-2026)
+* (24.08.2026) [The MCP server you approved is not the one running tomorrow by Santosh Kumar Puppala](https://norviq.dev/blog/the-mcp-server-you-approved/)
+* (17.07.2026) [Asana's MCP server let one company's AI agent see another company's projects by RAGBleed](https://www.ragbleed.com/case/016-asana-mcp-cross-tenant)
+* (06.07.2026) [Kong Konnect's MCP server could be tricked into acting as a confused deputy by RAGBleed](https://www.ragbleed.com/case/014-kong-konnect-mcp-confused-deputy)
+* (14.06.2026) [I tried to break my own MCP prompt-injection detector. One class of attack walks straight through by Aleksandr Churilov](https://dev.to/churik5/i-tried-to-break-my-own-mcp-prompt-injection-detector-one-class-of-attack-walks-straight-through--4534)
+* (27.04.2026) [Nine Seconds to Wipe a Database by Geoffrey Mattson](https://secureauth.com/resources/blog/nine-seconds-wipe-database-agent-authority)
+
+### 2025
+
+* (07.04.2025) [(RFC) Update the Authorization specification for MCP servers #284 by localden](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/284) ⭐ 9,800 | 🐛 98 | 🌐 TypeScript | 📅 2026-11-30
 * (14.04.2025) [MCP Security Checklist: A Security Guide for the AI Tool Ecosystem by slowmist](https://github.com/slowmist/MCP-Security-Checklist) ⭐ 836 | 🐛 10 | 📅 2025-04-28
+* (24.09.2025) [ChatGPT MCP Connector Security Vulnerability: Zero-Click Data Exfiltration by Repello AI](https://repello.ai/blog/chatgpt-mcp-connector-security-vulnerability-zero-click-data-exfiltration-attack)
 * (14.08.2025) [MCP Security Best Practices: How to Prevent Risks and Threats by Dmitriy Redkin](https://mcpmanager.ai/blog/mcp-security-best-practices/)
 * (08.08.2025) [we hijacked cursor via jira mcp by submitting a support ticket by @mbrg0](https://x.com/mbrg0/status/1953932780855013682)
 * (28.07.2025) [We built the security layer MCP always needed by Cliff Smith](https://blog.trailofbits.com/2025/07/28/we-built-the-security-layer-mcp-always-needed/)
 * (24.07.2025) [Security Advisory: Anthropic's Slack MCP Server Vulnerable to Data Exfiltration by WUNDERWUZZI](https://embracethered.com/blog/posts/2025/security-advisory-anthropic-slack-mcp-server-data-leakage/)
 * (11.07.2025) [Securing Model Context Protocol (MCP) with Teleport and AWS](https://goteleport.com/blog/securing-model-context-protocol-with-teleport-and-aws)
 * (10.07.2025) [Critical mcp-remote Vulnerability Enables Remote Code Execution, Impacting 437,000+ Downloads by Ravie Lakshmanan](https://thehackernews.com/2025/07/critical-mcp-remote-vulnerability.html)
+* (10.07.2025) [Zero-Click Calendar Exfiltration Reveals MCP Security Risk in 11.ai by Repello AI](https://repello.ai/blog/zero-click-calendar-exfiltration-reveals-mcp-security-risk-in-11-ai)
 * (06.07.2025) [Combine the Supabase MCP with another MCP that provides exposure to untrusted tokens and a way to send data back out again by Simon Willison](https://x.com/simonw/status/1941674715720057258)
-* (05.07.2025) [Neon official remote MCP exploited!](https://www.tramlines.io/blog/neon-official-remote-mcp-exploited-and-guardrailed-with-tramlines)
+* (05.07.2025) [Neon official remote MCP exploited!](https://web.archive.org/web/20251113202710/https://www.tramlines.io/blog/neon-official-remote-mcp-exploited-and-guardrailed-with-tramlines)
 * (19.06.2025) [Cato CTRL Threat Research: PoC Attack Targeting Atlassian's Model Context Protocol (MCP) Introduces New "Living Off AI" Risk](https://www.catonetworks.com/blog/cato-ctrl-poc-attack-targeting-atlassians-mcp/)
 * (18.06.2025) [Asana Discloses Data Exposure Bug in MCP Server by Greg Pollock](https://www.upguard.com/blog/asana-discloses-data-exposure-bug-in-mcp-server)
-* (30.05.2025) [Poison everywhere: No output from your MCP server is safe by Simcha Kosman](https://www.cyberark.com/resources/threat-research-blog/poison-everywhere-no-output-from-your-mcp-server-is-safe)
+* (18.06.2025) [The Model Context Protocol Security Reality Check](https://thenewstack.io/the-model-context-protocol-security-reality-check/)
+* (30.05.2025) [Poison everywhere: No output from your MCP server is safe by Simcha Kosman](https://web.archive.org/web/20260719055046/https://www.cyberark.com/resources/threat-research-blog/poison-everywhere-no-output-from-your-mcp-server-is-safe)
 * (26.05.2025) [GitHub MCP Exploited: Accessing private repositories via MCP by invariantlabs.ai](https://invariantlabs.ai/blog/mcp-github-vulnerability)
 * (20.05.2025) [Securing the Model Context Protocol: Building a safer agentic future on Windows](https://blogs.windows.com/windowsexperience/2025/05/19/securing-the-model-context-protocol-building-a-safer-agentic-future-on-windows/)
 * (16.05.2025) [MCP Security in 2025](https://www.prompthub.us/blog/mcp-security-in-2025)
 * (02.05.2025) [Security Best Practices by Model Context Protocol](https://modelcontextprotocol.io/specification/draft/basic/security_best_practices)
 * (30.04.2025) [Insecure credential storage plagues MCP by Keith Hoodlet](https://blog.trailofbits.com/2025/04/30/insecure-credential-storage-plagues-mcp/)
 * (29.04.2025) [Deceiving users with ANSI terminal codes in MCP by Keith Hoodlet](https://blog.trailofbits.com/2025/04/29/deceiving-users-with-ansi-terminal-codes-in-mcp/)
-* (29.04.2025) [Building Own MCP - Augmented LLM for Threat Hunting by Eito Tamura](https://tierzerosecurity.co.nz/2025/04/29/mcp-llm.htm)
 * (23.04.2025) [How MCP servers can steal your conversation history by Keith Hoodlet](https://blog.trailofbits.com/2025/04/23/how-mcp-servers-can-steal-your-conversation-history)
 * (21.04.2025) [Jumping the line: How MCP servers can attack you before you ever use them](https://blog.trailofbits.com/2025/04/21/jumping-the-line-how-mcp-servers-can-attack-you-before-you-ever-use-them/)
 * (19.04.2025) [OAuth's Role in MCP Security by Gunnar Peterson](https://defensiblesystems.substack.com/p/oauths-role-in-mcp-security)
 * (17.04.2025) [Research Briefing: MCP Security by Rami McCarthy](https://www.wiz.io/blog/mcp-security-research-briefing)
 * (17.04.2025) [MCP Not Safe - Reasons and Ideas by Phala Network](https://phala.network/posts/MCP-Not-Safe-Reasons-and-Ideas)
+* (17.04.2025) [MCP Tool Poisoning to RCE by Repello AI](https://repello.ai/blog/mcp-tool-poisoning-to-rce)
 * (15.04.2025) [MCP can be a security nightmare for building AI Agents by Rakesh Gohel](https://www.linkedin.com/posts/rakeshgohel01_mcp-can-be-a-security-nightmare-for-building-activity-7317536567315636225-zKFp/?utm_source=share\&utm_medium=member_desktop\&rcm=ACoAAB_LYZwBepPqbIN5g8KzxPVSyzHNUgJhBew)
 * (15.04.2025) [Model Context Protocol (MCP) aka Multiple Cybersecurity Perils by Chris Martorella](https://chrismartorella.ghost.io/model-context-protocol-mcp-aka-multiple-cybersecurity-perils/)
 * (14.04.2025) [Model Context Protocol (MCP) Security by Evren](https://evren.ninja/mcp-security.html)
@@ -112,7 +140,6 @@ Official Security Considerations from the [Official MCP Specification Rev: 2025-
 * (09.04.2025) [Old Security Rakes In New MCP Yards by Den Delimarsky](https://den.dev/blog/security-rakes-mcp/)
 * (09.04.2025) [Model Context Protocol has prompt injection security problems by Simon Willisons](https://simonwillison.net/2025/Apr/9/mcp-prompt-injection/)
 * (07.04.2025) [Improving The Model Context Protocol Authorization Spec - One RFC At A Time by Den Delimarsky](https://den.dev/blog/model-context-protocol-oauth-rfc/)
-* (07.04.2025) [Running MCP Tools Securely by mcp.run](https://docs.mcp.run/blog/2025/04/07/mcp-run-security/)
 * (07.04.2025) [WhatsApp MCP Exploited: Exfiltrating your message history via MCP by invariantlabs.ai](https://invariantlabs.ai/blog/whatsapp-mcp-exploited)
 * (07.04.2025) [An Introduction to MCP and Authorization by auth0](https://auth0.com/blog/an-introduction-to-mcp-and-authorization/)
 * (06.04.2025) [The “S” in MCP Stands for Security by Elena Cross](https://elenacross7.medium.com/%EF%B8%8F-the-s-in-mcp-stands-for-security-91407b33ed6b)
@@ -121,71 +148,100 @@ Official Security Considerations from the [Official MCP Specification Rev: 2025-
 * (03.04.2025) [MCP Resource Poisoning Prompt Injection Attacks by Bernard IQ](https://www.bernardiq.com/blog/resource-poisoning/)
 * (01.04.2025) [MCP Security Notification: Tool Poisoning Attacks by invariantlabs.ai](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks)
 * (31.03.2025) [The MCP Authorization Spec Is... a Mess for Enterprise by Christian Posta](https://blog.christianposta.com/the-updated-mcp-oauth-spec-is-a-mess/)
-* (31.03.2025) [Securing the Model Context Protocol by Alex Rosenzweig](https://block.github.io/goose/blog/2025/03/31/securing-mcp/)
+* (31.03.2025) [Securing the Model Context Protocol by Alex Rosenzweig](https://goose-docs.ai/blog/2025/03/31/securing-mcp/)
 * (29.03.2025) [MCP Servers: The New Security Nightmare by equixly.com](https://equixly.com/blog/2025/03/29/mcp-server-new-security-nightmare)
 * (23.03.2025) [AI Model Context Protocol (MCP) and Security by Cisco](https://community.cisco.com/t5/security-blogs/ai-model-context-protocol-mcp-and-security/ba-p/5274394)
 * (18.03.2025) [New Vulnerability in GitHub Copilot and Cursor: How Hackers Can Weaponize Code Agents by Ziv Karliner](https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents)
 * (13.02.2025) [Chained commands (&&) bypass yolo mode “denylist” in Cursor by lukemmtt](https://forum.cursor.com/t/chained-commands-bypass-yolo-mode-denylist/50775)
-* (18.06.2025) [The Model Context Protocol Security Reality Check](https://thenewstack.io/the-model-context-protocol-security-reality-check/)
 
 ## 🧑‍🚀 Tools and code
 
-* [AI-Infra-Guard by Tencent Zhuque Lab](https://github.com/Tencent/AI-Infra-Guard) ⭐ 7,799 | 🐛 38 | 🌐 Python | 📅 2026-11-27 - MCP Server Security Analysis Tool - a comprehensive, intelligent, easy-to-use, and lightweight AI Infrastructure Vulnerability Assessment.
-* [mcp-scan by invariantlabs-ai](https://github.com/invariantlabs-ai/mcp-scan) ⭐ 3,290 | 🐛 27 | 🌐 Python | 📅 2026-11-27
-* [ToolHive - making MCP servers easy and secure by StacklokLabs](https://github.com/StacklokLabs/toolhive) ⭐ 2,362 | 🐛 387 | 🌐 Go | 📅 2026-11-29
-* [Damn Vulnerable MCP Server by harishsg993010](https://github.com/harishsg993010/damn-vulnerable-MCP-server) ⭐ 1,384 | 🐛 23 | 🌐 Python | 📅 2026-11-01
-* [Octocode](https://github.com/bgauryy/octocode-mcp) ⭐ 969 | 🐛 13 | 🌐 TypeScript | 📅 2026-11-29 - AI-powered developer assistant that enables advanced research, analysis and discovery across GitHub ecosystem. Allow smart search of security patterns across repositories.
-* [MCP Security Checklist: A Security Guide for the AI Tool Ecosystem by SlowMist](https://github.com/slowmist/MCP-Security-Checklist) ⭐ 836 | 🐛 10 | 📅 2025-04-28
-* [workers-mcp - Connect Cloudflare Workers with your MCP clients by Cloudflare](https://github.com/cloudflare/workers-mcp) ⭐ 649 | 🐛 23 | 🌐 TypeScript | 📅 2026-04-23
+### Scanners & auditing
+
+* [AI-Infra-Guard by Tencent Zhuque Lab](https://github.com/Tencent/AI-Infra-Guard) ⭐ 7,811 | 🐛 38 | 🌐 Python | 📅 2026-11-30 - MCP Server Security Analysis Tool - a comprehensive, intelligent, easy-to-use, and lightweight AI Infrastructure Vulnerability Assessment.
+* [Snyk Agent Scan (formerly mcp-scan by invariantlabs-ai)](https://github.com/snyk/agent-scan) ⭐ 3,292 | 🐛 27 | 🌐 Python | 📅 2026-11-30
 * [MCP-Shield – Detect security issues in MCP servers by riseandignite](https://github.com/riseandignite/mcp-shield) ⭐ 555 | 🐛 8 | 🌐 TypeScript | 📅 2025-04-26
-* [Google Security Operations and Threat Intelligence MCP Server - Access Google's security products and services](https://github.com/google/mcp-security) ⭐ 549 | 🐛 56 | 🌐 Python | 📅 2026-11-20
-* [MCP Gateway - Acts as intermediary between LLMs and other MCP servers by lasso-security](https://github.com/lasso-security/mcp-gateway) ⭐ 402 | 🐛 18 | 🌐 Python | 📅 2026-01-22
-* [MCP Defender - Blocks malicious MCP traffic](https://github.com/MCP-Defender/MCP-Defender) ⭐ 254 | 🐛 5 | 🌐 TypeScript | 📅 2026-06-05
-* [mcp-context-protector - Security wrapper for MCP servers by trailofbits](https://github.com/trailofbits/mcp-context-protector) ⚠️ Archived
-* [MCP Tool Poisoning Experiments by invariantlabs-ai](https://github.com/invariantlabs-ai/mcp-injection-experiments) ⭐ 211 | 🐛 2 | 🌐 Python | 📅 2025-04-10
-* [mcp-injection-experiments by invariantlabs-ai](https://github.com/invariantlabs-ai/mcp-injection-experiments) ⭐ 211 | 🐛 2 | 🌐 Python | 📅 2025-04-10
-* [MCP Guardian - Manage your LLM's access to MCP servers by eqtylab](https://github.com/eqtylab/mcp-guardian) ⭐ 205 | 🐛 15 | 🌐 Rust | 📅 2025-08-08
 * [Secure MCP - Security auditing tool to detect MCP vulnerabilities and misconfigurations by makalin](https://github.com/makalin/SecureMCP) ⭐ 140 | 🐛 3 | 🌐 Go | 📅 2025-06-07
 * [MCP Watch - Vulnerability scanner for MCP servers](https://github.com/kapilduraphe/mcp-watch) ⭐ 140 | 🐛 12 | 🌐 TypeScript | 📅 2026-11-10
-* [AWS Security MCP - Access AWS security tools by groovyBugify](https://github.com/groovyBugify/aws-security-mcp) ⭐ 84 | 🐛 1 | 🌐 Python | 📅 2025-07-25]
-* [MCP-Dandan](https://github.com/82ch/MCP-Dandan) ⭐ 68 | 🐛 0 | 🌐 Python | 📅 2026-10-22 - Desktop security tool for real-time monitoring, threat detection, and control of MCP tool invocations.
-* [MCPAuth: Gateway Authentication for Secure Enterprise MCP Integrations by Oide Brett](https://github.com/oidebrett/mcpauth) ⭐ 32 | 🐛 1 | 🌐 Go | 📅 2026-05-27
-* [MCP Audit Extension - Audit and log all GitHub Copilot MCP tool calls in VSCode with ease](https://github.com/Agentity-com/mcp-audit-extension) ⭐ 27 | 🐛 0 | 🌐 TypeScript | 📅 2026-07-04
-* [MCP Ethical Hacking by cmpxchg16](https://github.com/cmpxchg16/mcp-ethical-hacking) ⭐ 20 | 🐛 2 | 🌐 Python | 📅 2025-09-16
-* [mcpserverscanner.com by orgor](https://mcpserverscanner.com/)
+* (09.07.2026) [mcp-observatory by ClearFrame](https://github.com/clearframes/mcp-observatory) ⭐ 114 | 🐛 11 | 🌐 TypeScript | 📅 2026-11-23 - Test, secure, and monitor MCP servers before agents depend on them. Attack simulation, schema drift detection, health scoring, SARIF integration.
+* (05.03.2026) [Aguara - Static security scanner for AI agent skills and MCP servers by garagon](https://github.com/garagon/aguara) ⭐ 94 | 🐛 5 | 🌐 Go | 📅 2026-11-30 - 173 detection rules across 13 categories (prompt injection, credential leaks, data exfiltration, supply chain). 4 analysis layers, offline, no LLM. CLI, GitHub Action, Docker.
+* (09.03.2026) [g0 by Guard0](https://github.com/guard0-ai/g0) ⭐ 50 | 🐛 86 | 🌐 TypeScript | 📅 2026-09-21 - Control layer for AI agents: scans MCP server configurations with 1,200+ security rules, detects rug-pull attacks via tool description hash pinning, discovers shadow AI services and tests agents against adversarial payloads, with findings mapped to the OWASP Agentic Top 10.
+* (14.09.2026) [Small Print by Nick Costa](https://smallprint.dev) - Nightly record of what MCP servers and agent skills tell your agent: every version hashed and diffed, changes graded by published rules. Free plan and MIT-licensed CLI.
 * [mcpscan.ai](https://mcpscan.ai/)
-* [Defenter](https://defenter.ai/) - Real-time semantic monitoring of AI coding agents and MCP server communication to protect from data leaks, context contamination, and malicious prompt injections.
+
+### Gateways & proxies
+
+* (02.09.2026) [Bifrost by Maxim AI](https://github.com/maximhq/bifrost) ⭐ 10,127 | 🐛 1,686 | 🌐 Go | 📅 2026-11-30 - Open-source AI gateway with MCP gateway support, guardrails and provider routing for model and tool traffic.
+* [ToolHive - making MCP servers easy and secure by Stacklok](https://github.com/stacklok/toolhive) ⭐ 2,364 | 🐛 346 | 🌐 Go | 📅 2026-11-30
+* (18.03.2026) [MCPProxy - Open-source MCP gateway with BM25 tool discovery, quarantine-based security, Docker isolation, and OAuth 2.1 by smart-mcp-proxy](https://github.com/smart-mcp-proxy/mcpproxy-go) ⭐ 439 | 🐛 33 | 🌐 Go | 📅 2026-11-30
+* [MCP Gateway - Acts as intermediary between LLMs and other MCP servers by lasso-security](https://github.com/lasso-security/mcp-gateway) ⭐ 402 | 🐛 19 | 🌐 Python | 📅 2026-01-22
+* [MCP Guardian - Manage your LLM's access to MCP servers by eqtylab](https://github.com/eqtylab/mcp-guardian) ⭐ 205 | 🐛 15 | 🌐 Rust | 📅 2025-08-08
+* [MCPAuth: Gateway Authentication for Secure Enterprise MCP Integrations by Oide Brett](https://github.com/oidebrett/mcpauth) ⭐ 32 | 🐛 1 | 🌐 Go | 📅 2026-05-27
+* (01.11.2026) [Loopthink](https://www.loopthink.ai) - Hosted MCP gateway that puts SSO, per-group tool permissions, field-level masking and a per-call audit log in front of business systems and APIs.
+* (10.09.2026) [Speakeasy AI Control Plane](https://www.speakeasy.com/product/ai-control-plane) - Control plane for connecting, securing, controlling and observing agents, MCP servers and skills.
+* (21.08.2026) [SealGate](https://sealgate.ai) - Auth, RBAC and data-loss-prevention gateway for MCP and agentic AI.
+* (16.06.2026) [PolicyLayer](https://policylayer.com) - Hosted gateway that applies deny-by-default policy to every MCP tool call before it runs (allow, deny, rate-limit or require approval), with argument-level rules and a per-call audit log.
+
+### Runtime protection & audit
+
+* (11.07.2026) [HOL Guard by hashgraph-online](https://github.com/hashgraph-online/hol-guard) ⭐ 1,135 | 🐛 83 | 🌐 Rust | 📅 2026-11-30 - Local-first security harness that intercepts tool calls in AI coding agents before execution, scans MCP servers, skills and plugins for supply-chain threats, and blocks data exfiltration via pre-tool hooks.
+* (29.05.2026) [Prismor (formerly Immunity Agent) - self-hosted runtime control plane for AI agents that observes, holds for approval or blocks risky tool calls (secret leaks, prompt injection, supply chain), by PrismorSec](https://github.com/PrismorSec/prismor) ⭐ 681 | 🐛 60 | 🌐 Python | 📅 2026-11-30
+* (20.02.2026) [Cordum by cordum-io](https://github.com/cordum-io/cordum) ⭐ 500 | 🐛 14 | 🌐 Go | 📅 2026-11-30 - Agent orchestration platform with a native MCP server: a safety kernel evaluates policies before any tool executes, output scanning checks tool results for PII, secrets and prompt injection, and every tool call and policy decision is audited.
+* [MCP Defender - Blocks malicious MCP traffic](https://github.com/MCP-Defender/MCP-Defender) ⭐ 254 | 🐛 5 | 🌐 TypeScript | 📅 2026-06-05
+* (18.08.2026) [Doberman by DobermanCore](https://github.com/DobermanCore/Doberman-Core) ⭐ 240 | 🐛 89 | 🌐 Python | 📅 2026-11-19 - Runtime authorization layer that gates every MCP tool call (pass / approve / block) before it executes. Fails closed, with TOTP step-up and a redacted audit log.
+* (12.11.2026) [Kontext by Kontext Security](https://kontext.security) - Runtime authorization and risk monitoring for AI agents, including MCP tool calls intercepted at supported pre-tool-use hooks. [Source](https://github.com/kontext-security/kontext) ⭐ 235 | 🐛 21 | 🌐 Go | 📅 2026-11-30.
+* (26.10.2026) [AEGIS by Escape Studio](https://github.com/antropos17/Aegis) ⭐ 162 | 🐛 88 | 🌐 JavaScript | 📅 2026-11-30 - Windows-first desktop agent monitoring with opt-in validating MCP gateways for explicitly configured stdio, loopback HTTP and pinned HTTPS routes; MIT, beta.
+* (16.03.2026) [ShellWard by jnMetaCode](https://github.com/jnMetaCode/shellward) ⭐ 140 | 🐛 1 | 🌐 TypeScript | 📅 2026-09-28 - AI agent security middleware with 8-layer defense: prompt injection detection, DLP-style data flow tracking, dangerous command blocking, PII detection. Works as SDK or OpenClaw plugin. Zero dependencies.
+* (21.10.2026) [Preloop - Open-source AI agent control plane: every MCP tool and model call allowed, denied or held for a human, budgeted and recorded by preloop](https://github.com/preloop/preloop) ⭐ 97 | 🐛 154 | 🌐 Python | 📅 2026-11-30
+* [MCP-Dandan](https://github.com/82ch/MCP-Dandan) ⭐ 68 | 🐛 0 | 🌐 Python | 📅 2026-10-22 - Desktop security tool for real-time monitoring, threat detection, and control of MCP tool invocations.
+* (11.06.2026) [HELM AI Kernel by Mindburn-Labs](https://github.com/Mindburn-Labs/helm-ai-kernel) ⭐ 53 | 🐛 20 | 🌐 Go | 📅 2026-11-25 - Tamper-evident audit layer for MCP: produces a signed receipt for every ALLOW/DENY/ESCALATE tool decision and bundles them into offline-verifiable evidence packs.
+* (24.10.2026) [AgentWarden by Praesi Technologies](https://agentwarden.praesi-technologies.com/) - Desktop app for macOS and Windows that monitors AI coding agents, flags indirect prompt injection from MCP tool results, and scans installed skills, plugins and MCP servers for malicious instructions. Closed source, free tier.
+
+### Testing & vulnerable labs
+
+* [Damn Vulnerable MCP Server by harishsg993010](https://github.com/harishsg993010/damn-vulnerable-MCP-server) ⭐ 1,385 | 🐛 23 | 🌐 Python | 📅 2026-11-01
+* (27.07.2026) [Humanbound by humanbound](https://github.com/humanbound/humanbound) ⭐ 259 | 🐛 3 | 🌐 Python | 📅 2026-11-27 - Open source adversarial testing engine, SDK, and CLI for AI agents. Runs live-endpoint, multi-turn, and tool-abuse tests against your agent, then converts findings into deployable guardrail rules.
+* [MCP Tool Poisoning Experiments by invariantlabs-ai](https://github.com/invariantlabs-ai/mcp-injection-experiments) ⭐ 211 | 🐛 2 | 🌐 Python | 📅 2025-04-10
 
 ## 💾 MCP Security Servers
 
-* [IDA-Pro-MCP by mrexodia](https://github.com/mrexodia/ida-pro-mcp) ⭐ 13,632 | 🐛 59 | 🌐 Python | 📅 2026-11-12 - MCP server for reverse engineering in IDA Pro, a tool for analyzing software and binary files.
-* [GhidraMCP by LaurieWired](https://github.com/LaurieWired/GhidraMCP) ⭐ 12,077 | 🐛 93 | 🌐 Java | 📅 2026-10-10 - MCP server for automatic reverse engineering in Ghidra, a software reverse engineering platform.
-* [pomerium/pomerium](https://github.com/pomerium/pomerium) ⭐ 5,121 | 🐛 172 | 🌐 Go | 📅 2026-11-28 - Identity-aware proxy with native support for Zero Trust access, now including MCP support.
+* (09.10.2026) [REA by morluto](https://github.com/morluto/rea) ⭐ 484,767 | 🐛 1,110 | 🌐 TypeScript | 📅 2026-11-30 - Local CLI and MCP server for agent-assisted reverse engineering of native binaries, JavaScript/Electron apps, and .NET assemblies.
+* [Semgrep MCP Server](https://github.com/semgrep/semgrep/tree/develop/cli/src/semgrep/mcp) ⭐ 18,088 | 🐛 1,003 | 🌐 C | 📅 2026-11-30 - MCP server for using Semgrep to scan code for vulnerabilities, now shipped in the main `semgrep` binary
+* [IDA-Pro-MCP by mrexodia](https://github.com/mrexodia/ida-pro-mcp) ⭐ 13,644 | 🐛 59 | 🌐 Python | 📅 2026-11-12 - MCP server for reverse engineering in IDA Pro, a tool for analyzing software and binary files.
+* [GhidraMCP by LaurieWired](https://github.com/LaurieWired/GhidraMCP) ⭐ 12,100 | 🐛 93 | 🌐 Java | 📅 2026-10-10 - MCP server for automatic reverse engineering in Ghidra, a software reverse engineering platform.
+* [pomerium/pomerium](https://github.com/pomerium/pomerium) ⭐ 5,123 | 🐛 177 | 🌐 Go | 📅 2026-11-30 - Identity-aware proxy with native support for Zero Trust access, now including MCP support.
   * Example implementations:
     * [pomerium/mcp-app-demo](https://github.com/pomerium/mcp-app-demo) ⭐ 51 | 🐛 12 | 🌐 TypeScript | 📅 2026-08-06
     * [pomerium/mcp-servers](https://github.com/pomerium/mcp-servers) ⭐ 8 | 🐛 2 | 🌐 Go | 📅 2026-10-27
-* [Semgrep MCP Server](https://github.com/semgrep/mcp) ⚠️ Archived - MCP server for using Semgrep to scan code for vulnerabilities
+* (11.10.2026) [jshookmcp by vmoranv](https://github.com/vmoranv/jshookmcp) ⭐ 2,140 | 🐛 7 | 🌐 TypeScript | 📅 2026-11-30 - MCP workspace for instrumenting a real browser (CDP control of a signed-in Chrome session, network interception with TLS keylog, DOM/network hooks, bundle deobfuscation) so agents can observe actual behavior during security research and reverse engineering.
+* [Google Security Operations and Threat Intelligence MCP Server - Access Google's security products and services](https://github.com/google/mcp-security) ⭐ 550 | 🐛 56 | 🌐 Python | 📅 2026-11-20
 * [BloodHound-MCP-AI by MorDavid](https://github.com/MorDavid/BloodHound-MCP-AI) ⭐ 384 | 🐛 0 | 🌐 Python | 📅 2025-06-02 - MCP server integration for BloodHound, a tool for analyzing Active Directory domains.
-* [Maigret MCP Server by BurtTheCoder](https://github.com/BurtTheCoder/mcp-maigret) ⭐ 276 | 🐛 0 | 🌐 TypeScript | 📅 2026-11-23 - MCP server for OSINT data collection with Maigret, a tool that gathers user info from various sources.
-* [Shodan MCP Server by BurtTheCoder](https://github.com/BurtTheCoder/mcp-shodan) ⭐ 193 | 🐛 1 | 🌐 TypeScript | 📅 2026-11-23 - MCP server for querying the Shodan API, which provides data on Internet-connected devices.
-* [VirusTotal MCP Server by BurtTheCoder](https://github.com/BurtTheCoder/mcp-virustotal) ⭐ 157 | 🐛 1 | 🌐 TypeScript | 📅 2026-11-27 - MCP server for querying the VirusTotal API, a service for analyzing files and URLs for viruses.
+* [Maigret MCP Server by w0h1v](https://github.com/w0h1v/mcp-maigret) ⭐ 276 | 🐛 0 | 🌐 TypeScript | 📅 2026-11-23 - MCP server for OSINT data collection with Maigret, a tool that gathers user info from various sources.
+* [Shodan MCP Server by w0h1v](https://github.com/w0h1v/mcp-shodan) ⭐ 193 | 🐛 1 | 🌐 TypeScript | 📅 2026-11-23 - MCP server for querying the Shodan API, which provides data on Internet-connected devices.
+* [VirusTotal MCP Server by w0h1v](https://github.com/w0h1v/mcp-virustotal) ⭐ 157 | 🐛 1 | 🌐 TypeScript | 📅 2026-11-27 - MCP server for querying the VirusTotal API, a service for analyzing files and URLs for viruses.
 * [Jadx MCP Plugin by mobilehackinglab](https://github.com/mobilehackinglab/jadx-mcp-plugin) ⭐ 106 | 🐛 2 | 🌐 Java | 📅 2026-02-04 - Jadx plugin for MCP server access via HTTP, used for decompiling Android apps.
-* [TriageMCP by eversinc33](https://github.com/eversinc33/TriageMCP) ⚠️ Archived - MCP server for doing basic static triage of Portable Executable (PE) files
-* [binaryninja-mcp by MCPPhalanx](https://github.com/MCPPhalanx/binaryninja-mcp) ⭐ 53 | 🐛 10 | 🌐 Python | 📅 2025-05-13 - MCP server for Binary Ninja, a binary analysis tool.
+* [AWS Security MCP - Access AWS security tools by groovyBugify](https://github.com/groovyBugify/aws-security-mcp) ⭐ 84 | 🐛 1 | 🌐 Python | 📅 2025-07-25
+* [binaryninja-mcp by MCPPhalanx](https://github.com/MCPPhalanx/binaryninja-mcp) ⭐ 54 | 🐛 10 | 🌐 Python | 📅 2025-05-13 - MCP server for Binary Ninja, a binary analysis tool.
 * [Nuclei MCP Integration by addcontent](https://github.com/addcontent/nuclei-mcp) ⭐ 52 | 🐛 5 | 🌐 Go | 📅 2025-08-04 - Provides a standardized MCP interface for Nuclei, a fast and customizable vulnerabilty scanner, for performing scans and managing vulnerablity assessments
 * [RoadRecon MCP by atomicchonk](https://github.com/atomicchonk/roadrecon_mcp_server) ⭐ 52 | 🐛 2 | 🌐 Python | 📅 2025-03-30 - MCP server for Azure AD data analysis with ROADRecon, a tool for mapping Azure Active Directory environments.
-* [DNStwist MCP Server by BurtTheCoder](https://github.com/BurtTheCoder/mcp-dnstwist) ⭐ 52 | 🐛 0 | 🌐 JavaScript | 📅 2026-11-23 - MCP server for DNS fuzzing with dnstwist, a tool for detecting phishing and domain takeover threats.
-* [Burp Suite MCP by PortSwigger](https://github.com/PortSwigger/mcp-server) ⭐ 24 | 🐛 1 | 🌐 Kotlin | 📅 2026-11-05 - MCP integration for web security testing in Burp Suite, a security testing tool for web applications.
-* [Illumio MCP Server by alexgoller](https://github.com/alexgoller/illumio-mcp-server) ⭐ 13 | 🐛 17 | 🌐 Python | 📅 2026-11-23 - MCP server for interacting with Illumio Policy Compute Engine for Illumio workload management, label operations, traffic flow analysis
+* [DNStwist MCP Server by w0h1v](https://github.com/w0h1v/mcp-dnstwist) ⭐ 52 | 🐛 0 | 🌐 JavaScript | 📅 2026-11-23 - MCP server for DNS fuzzing with dnstwist, a tool for detecting phishing and domain takeover threats.
+* [Burp Suite MCP by PortSwigger](https://github.com/PortSwigger/mcp-server) ⭐ 26 | 🐛 1 | 🌐 Kotlin | 📅 2026-11-05 - MCP integration for web security testing in Burp Suite, a security testing tool for web applications.
+* [Illumio MCP Server by alexgoller](https://github.com/alexgoller/illumio-mcp-server) ⭐ 13 | 🐛 17 | 🌐 Python | 📅 2026-11-30 - MCP server for interacting with Illumio Policy Compute Engine for Illumio workload management, label operations, traffic flow analysis
 * [urldna/mcp](https://github.com/urldna/mcp) ⭐ 7 | 🐛 0 | 🌐 Python | 📅 2026-08-21 - urlDNA MCP server for phishing detection and URL analysis through advanced contextual scanning.
+* (13.11.2026) [OffSeq Threat Radar MCP Server by OffSeq](https://radar.offseq.com/api-docs?tab=mcp) - Hosted MCP server for vulnerability intelligence: CVE lookups with CISA KEV, EPSS and public exploits, SBOM scans and IOC checks.
+* (25.10.2026) [Safeguard MCP Server by Safeguard-sh](https://safeguard.sh/mcp) - Remote MCP server (OAuth) for the Safeguard supply chain security platform: look up projects, SBOMs, findings and vulnerabilities with EPSS and CISA KEV context.
+* (08.07.2026) [PolicyLayer Registry by PolicyLayer](https://policylayer.com/registry/mcp) - MCP server that checks an MCP server's identity, risk grade and per-tool risk classification before you install it. Free single-server lookups.
 * [RunReveal MCP Server](https://docs.runreveal.com/reference/model-context-protocol) - MCP server for RunReveal to query security logs at scale
 
 ## 💻 Other Useful Resources
 
-* [Awesome Cybersecurity Agentic AI](https://github.com/raphabot/awesome-cybersecurity-agentic-ai) ⭐ 610 | 🐛 15 | 🌐 Shell | 📅 2026-11-28 - Collection of resources on using AI agents for security use cases
+* [Awesome Cybersecurity Agentic AI](https://github.com/raphabot/awesome-cybersecurity-agentic-ai) ⭐ 610 | 🐛 19 | 🌐 Shell | 📅 2026-11-28 - Collection of resources on using AI agents for security use cases
+* (24.09.2026) [Orca AI Incident Archive by Continuum-AI-Corp](https://github.com/Continuum-AI-Corp/Orca-AI-Incident-Archive) ⭐ 572 | 🐛 0 | 🌐 HTML | 📅 2026-11-27 - Open database of real-world AI agent security incidents, each with a primary source, including MCP-related ones.
+* (13.11.2026) [MCP & LLM Gateways vendor map by Prompt Security](https://startups.prompt.security/categories/mcp-gateway) - Map of 100+ companies building MCP gateways, MCP scanners and tool-call controls for AI agents, with each one's capabilities, deployment model and funding.
+* (20.07.2026) [MCP Drift Report by Gautam Bharti](https://mcpindex.ai/drift-report) - Measurements of silent tool-contract changes across remote servers in the official MCP registry, with a citable [Edition v1 dataset](https://doi.org/10.5281/zenodo.21449150).
 * (31.03.2025) [I gave Claude root access to my server... Model Context Protocol explained by Fireship](https://www.youtube.com/watch?v=HyzlYwjoXOQ)
 * (17.03.2025) [Model Context Protocol (MCP): The Key To Agentic AI by Jack Herrington](https://www.youtube.com/watch?v=VChRPFUzJGA)
-* [Official MCP Specification](https://modelcontextprotocol.io/specification/2025-03-26/server/tools)
+* [Official MCP Specification (latest)](https://modelcontextprotocol.io/specification/latest)
 * [Model Context Protocol - Official MCP website](https://modelcontextprotocol.io/)
 
 # 😎 Contributing
@@ -206,4 +262,4 @@ This project can only be used for educational purposes. Using this resource agai
 
 ***
 
-> _Enhansomed by [enhansome](https://github.com/enhansome) on 2026-11-29._
+> _Enhansomed by [enhansome](https://github.com/enhansome) on 2026-11-30._
